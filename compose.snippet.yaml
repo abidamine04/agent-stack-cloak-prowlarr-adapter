@@ -1,0 +1,28 @@
+services:
+  cloak-prowlarr-adapter:
+    build: ./cloak-prowlarr-adapter
+    container_name: agent-cloak-prowlarr-adapter
+    restart: unless-stopped
+    depends_on:
+      cloakbrowser:
+        condition: service_healthy
+    environment:
+      CLOAK_CDP_URL: http://cloakbrowser:9222
+      CLOAK_ALLOWED_HOSTS: >-
+        prowlarr.servarr.com,
+        1337x.to
+      CLOAK_MAX_TIMEOUT_MS: "120000"
+      CLOAK_WAIT_AFTER_LOAD_SECONDS: "5"
+    networks:
+      - agent-core
+    mem_limit: 256m
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8191/health', timeout=5)"
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
